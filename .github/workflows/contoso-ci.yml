@@ -1,0 +1,51 @@
+
+name: Contoso Pizza CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - feature/**
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore ContosoPizza.sln
+
+      - name: Build
+        run: dotnet build ContosoPizza.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test ContosoPizza.sln -c Release --no-build
+
+      - name: Publish
+        run: |
+          dotnet publish ContosoPizza/ContosoPizza.csproj \
+            -c Release \
+            -o ./publish
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: contoso-pizza
+          path: ./publish/
+          retention-days: 7
