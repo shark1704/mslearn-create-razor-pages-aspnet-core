@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     environment:
-      name: nonprod
+      name: Nonprod
 
     permissions:
       contents: read
